@@ -103,7 +103,10 @@ export interface SatelliteInfo {
   epoch: string;
 }
 
-const BASE = ""; // Vite proxies /api → backend
+// In dev: empty string + Vite proxy forwards /api/* to the backend on :8000.
+// In prod: set VITE_API_URL at build time to the deployed backend origin
+// (e.g. "https://nexus-demo-api.onrender.com"); we'll prefix every fetch.
+const BASE = (import.meta.env.VITE_API_URL ?? "").replace(/\/$/, "");
 
 async function handle<T>(resp: Response): Promise<T> {
   if (!resp.ok) {

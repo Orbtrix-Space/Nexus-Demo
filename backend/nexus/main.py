@@ -1,11 +1,15 @@
 """Orbital Intel (Nexus) — FastAPI backend.
 
-Frontend is a Vite/React app served separately on :5173 (or wherever Vite
-chooses); this backend exposes JSON only and enables permissive CORS for
-local dev.
+Frontend is a Vite/React app served separately; this backend exposes JSON only.
+
+CORS origins:
+- Default (dev): allow all, so Vite on :5173 and Playwright at any port work.
+- Production: set the env var `ALLOWED_ORIGINS` to a comma-separated list,
+  e.g. `https://nexus-demo.orbtix.space,https://nexus-demo.onrender.com`.
 """
 from __future__ import annotations
 
+import os
 from typing import List
 
 from fastapi import FastAPI, File, HTTPException, Response, UploadFile
@@ -23,14 +27,22 @@ from .models import (
 
 app = FastAPI(title="Orbital Intel · Nexus EO Tasking", version="4.2.0")
 
-# Local-dev only: allow Vite dev server to call us.
+_origins_env = os.getenv("ALLOWED_ORIGINS", "").strip()
+allowed_origins = [o.strip() for o in _origins_env.split(",") if o.strip()] or ["*"]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=allowed_origins,
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.get("/api/health")
+async def health() -> dict:
+    """Lightweight liveness probe — used by Render and uptime pingers."""
+    return {"status": "ok", "satellites": len(CONSTELLATION)}
 
 
 @app.post("/api/upload", response_model=UploadResponse)
