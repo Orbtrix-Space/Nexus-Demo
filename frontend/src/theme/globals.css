@@ -1,0 +1,125 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html, body, #root {
+    margin: 0;
+  }
+  /* Render the whole UI at the 80% zoom proportions the design was tuned for,
+     regardless of the user's browser zoom. The body is sized to 125% of the
+     viewport (1/0.8) and then scaled by 0.8 — net visual = 100% of viewport,
+     same proportions as Chrome zoom 80%. */
+  html {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+  body {
+    width: 125vw;
+    height: 125vh;
+    transform: scale(0.8);
+    transform-origin: top left;
+    @apply bg-bg text-textPrimary font-sans antialiased;
+    overflow: hidden;
+  }
+  #root {
+    width: 100%;
+    height: 100%;
+  }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #1C1C1C; border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: #2A2A3C; }
+}
+
+/* ---- vis-timeline dark theme overrides (cyan accent) ---- */
+.vis-timeline {
+  border: none !important;
+  font-family: Poppins, sans-serif !important;
+  font-size: 11px !important;
+  color: #94A3B8 !important;
+  height: 100% !important;
+  background: transparent !important;
+}
+.vis-panel.vis-center,
+.vis-panel.vis-left,
+.vis-panel.vis-right,
+.vis-panel.vis-top,
+.vis-panel.vis-bottom {
+  border-color: #1C1C1C !important;
+  background: transparent !important;
+}
+.vis-labelset .vis-label {
+  color: #94A3B8 !important;
+  border-color: #1C1C1C !important;
+  background: #000000 !important;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  font-size: 10px !important;
+  text-transform: uppercase;
+}
+.vis-labelset .vis-label .vis-inner { padding: 8px 12px !important; }
+.vis-time-axis .vis-text { color: #64748B !important; font-size: 10px !important; }
+.vis-time-axis .vis-grid.vis-minor,
+.vis-time-axis .vis-grid.vis-major { border-color: #1C1C1C !important; }
+.vis-foreground .vis-group { border-color: #141414 !important; }
+.vis-current-time { background: #22D3EE !important; }
+
+.vis-item {
+  border-radius: 4px;
+  border: none;
+  font-weight: 500;
+  font-size: 10px;
+  padding: 1px 6px;
+  letter-spacing: 0.02em;
+  transition: opacity 0.2s ease;
+}
+/* min-width keeps short imaging passes visible at 24h zoom — a 5-min pass is
+   ~3 px in a 24 h window and vis-timeline floors that to 1 px otherwise. */
+.vis-item.task-imaging  { background: #22D3EE; color: #050507; border: 1px solid #0891B2; min-width: 8px !important; }
+.vis-item.task-gs       { background: transparent; color: #60A5FA; border-bottom: 2px solid #60A5FA; border-radius: 0; height: 4px !important; padding: 0; min-width: 6px !important; }
+.vis-item.task-rejected {
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(251, 146, 60, 0.20),
+    rgba(251, 146, 60, 0.20) 5px,
+    rgba(251, 146, 60, 0.04) 5px,
+    rgba(251, 146, 60, 0.04) 10px
+  );
+  border: 1px dashed #FB923C;
+  color: #FED7AA;
+}
+.vis-item.task-faded { opacity: 0.3; }
+
+.vis-tooltip {
+  background: #000000 !important;
+  border: 1px solid #1C1C1C !important;
+  color: #E6ECFF !important;
+  font-family: Poppins, sans-serif !important;
+  font-size: 11px !important;
+  border-radius: 8px !important;
+  padding: 10px 12px !important;
+  max-width: 280px !important;
+  white-space: normal !important;
+  line-height: 1.55 !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6) !important;
+}
+
+/* iOS toggle */
+.switch { position: relative; width: 32px; height: 18px; flex-shrink: 0; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.switch .slider {
+  position: absolute; cursor: pointer; inset: 0;
+  background: #1C1C1C; border-radius: 999px;
+  transition: 0.18s;
+}
+.switch .slider::before {
+  content: ""; position: absolute;
+  height: 14px; width: 14px;
+  left: 2px; top: 2px;
+  background: #94A3B8; border-radius: 999px;
+  transition: 0.18s;
+}
+.switch input:checked + .slider { background: #22D3EE; }
+.switch input:checked + .slider::before { transform: translateX(14px); background: #050507; }
