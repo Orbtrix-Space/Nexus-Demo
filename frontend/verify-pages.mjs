@@ -32,6 +32,18 @@ async function main() {
   console.log("→ http://localhost:5173");
   await page.goto("http://localhost:5173", { waitUntil: "networkidle", timeout: 30000 });
 
+  // Capture the login screen before signing in
+  await page.waitForSelector("button", { timeout: 5000 }).catch(() => null);
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: path.join(OUT_DIR, "login.png"), fullPage: false });
+  console.log("  saved login.png");
+
+  // Sign in with default demo credentials
+  await page.fill('input[autocomplete="username"]', "admin");
+  await page.fill('input[autocomplete="current-password"]', "demo123");
+  await page.getByRole("button", { name: /sign in/i }).click();
+  await page.waitForTimeout(800);
+
   // Upload sample target deck via hidden <input type="file">
   console.log("→ uploading sample deck");
   const fileInput = page.locator('input[type="file"]');
